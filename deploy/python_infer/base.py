@@ -38,7 +38,7 @@ class Predictor:
     Args:
         pdmodel_path (Optional[str]): Path to the PaddlePaddle model file. Defaults to None.
         pdiparams_path (Optional[str]): Path to the PaddlePaddle model parameters file. Defaults to None.
-        device (Literal["cpu", "gpu", "npu", "xpu", "sdaa"], optional): Device to use for inference. Defaults to "cpu".
+        device (Literal["cpu", "gpu", "musa", "npu", "xpu", "sdaa"], optional): Device to use for inference. Defaults to "cpu".
         engine (Literal["native", "tensorrt", "onnx", "onednn"], optional): Inference engine to use. Defaults to "native".
         precision (Literal["fp32", "fp16", "int8"], optional): Precision to use for inference. Defaults to "fp32".
         onnx_path (Optional[str], optional): Path to the ONNX model file. Defaults to None.
@@ -54,7 +54,7 @@ class Predictor:
         pdmodel_path: Optional[str] = None,
         pdiparams_path: Optional[str] = None,
         *,
-        device: Literal["cpu", "gpu", "npu", "xpu", "sdaa"] = "cpu",
+        device: Literal["cpu", "gpu", "musa", "npu", "xpu", "sdaa"] = "cpu",
         engine: Literal["native", "tensorrt", "onnx", "onednn"] = "native",
         precision: Literal["fp32", "fp16", "int8"] = "fp32",
         onnx_path: Optional[str] = None,
@@ -151,8 +151,8 @@ class Predictor:
                         "TRT dynamic shape is disabled for your paddlepaddle < 2.3.0"
                     )
 
-        elif self.device == "npu":
-            config.enable_custom_device("npu")
+        elif self.device in ("musa", "npu"):
+            config.enable_custom_device(self.device)
         elif self.device == "xpu":
             config.enable_xpu(10 * 1024 * 1024)
         else:
@@ -219,9 +219,10 @@ class Predictor:
         return predictor, config
 
     def _check_device(self, device: str):
-        if device not in ["cpu", "gpu", "npu", "xpu", "sdaa"]:
+        if device not in ["cpu", "gpu", "musa", "npu", "xpu", "sdaa"]:
             raise ValueError(
-                "Inference only supports 'gpu', 'cpu', 'npu', 'xpu' and 'sdaa' devices, "
+                "Inference only supports 'gpu', 'cpu', 'musa', 'npu', 'xpu' and "
+                "'sdaa' devices, "
                 f"but got {device}."
             )
 
